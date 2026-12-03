@@ -1,19 +1,19 @@
 package br.com.mypet.controller;
 
 import br.com.mypet.model.Pet;
-import org.springframework.data.jpa.repository.JpaRepository;
+import br.com.mypet.repository.PetRepository;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/pets")
-@CrossOrigin(origins = "*")
 public class PetController {
 
-    private final JpaRepository<Pet, Long> petRepository;
+    private final PetRepository petRepository;
 
-    public PetController(JpaRepository<Pet, Long> petRepository) {
+    public PetController(PetRepository petRepository) {
         this.petRepository = petRepository;
     }
 
@@ -28,7 +28,11 @@ public class PetController {
     }
 
     @DeleteMapping("/{id}")
-    public void excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        if (!petRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
         petRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

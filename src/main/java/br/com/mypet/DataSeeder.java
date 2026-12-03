@@ -7,6 +7,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
@@ -21,51 +23,69 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (petRepository.count() > 0) {
-            return;
-        }
+        boolean jaExiste = petRepository.findAll().stream()
+                .anyMatch(p -> "Toffee".equalsIgnoreCase(p.getNome()));
+        if (jaExiste) return;
 
         Pet toffee = new Pet();
         toffee.setNome("Toffee");
         toffee.setRaca("Shih-Tzu");
-        toffee.setDataNascimento("2025-04-16");
+        toffee.setDataNascimento("2024-04-16");
         toffee.setPesoAtual("6,2 kg");
         toffee.setTipoPelagem("Longa e sedosa");
         toffee.setTelefoneVeterinario("(67) 99241-8830");
         toffee.setAlimentacao("55g de ração específica para Shih-Tzu 2x ao dia (110g/dia)");
         toffee.setAlergias("Nenhuma");
         toffee.setMedicamentos("Nenhum");
-        toffee.setComportamento("Jovem, brincalhão, muito dócil com visitas e adora petiscos depois do passeio.");
-        toffee.setFotoUrl(carregarFotoBase64("static/img/toffee.jpg", "image/jpeg"));
-        toffee.setCuidados(List.of(
-            criarCuidado("Vacina", "V10 (Reforço anual)", "2026-05-14", "2027-05-14"),
-            criarCuidado("Vacina", "Antirrábica", "2026-05-14", "2027-05-14"),
-            criarCuidado("Vacina", "Gripe Canina (Tosse dos Canis)", "2026-02-19", "2027-02-19"),
-            criarCuidado("Vermífugo", "Drontal Plus", "2026-09-03", "2026-12-02"),
-            criarCuidado("Antipulgas", "NexGard (4 a 10 kg)", "2026-10-22", "2026-11-21"),
-            criarCuidado("Banho", "Banho completo + hidratação", "2026-11-06", "2026-11-21"),
-            criarCuidado("Tosa", "Tosa bebê na tesoura", "2026-09-28", "2026-11-27")
+        toffee.setComportamento("Brincalhão, muito dócil com visitas e adora petiscos depois do passeio.");
+        toffee.setFotoUrl(carregarFotoToffeeBase64());
+
+        LocalDate hoje = LocalDate.now();
+
+        List<Cuidado> historico = new ArrayList<>(List.of(
+            criarCuidado("Vacina", "V10 (1ª dose filhote)", LocalDate.of(2024, 6, 15), null),
+            criarCuidado("Vacina", "V10 (2ª dose filhote)", LocalDate.of(2024, 7, 6), null),
+            criarCuidado("Vacina", "V10 (3ª dose + Antirrábica)", LocalDate.of(2024, 7, 27), null),
+            criarCuidado("Vermífugo", "Drontal Puppy (Ciclo filhote)", LocalDate.of(2024, 6, 15), null),
+
+            criarCuidado("Vacina", "V10 (Reforço anual)", hoje.minusDays(112), 365),
+            criarCuidado("Vacina", "Antirrábica (Reforço anual)", hoje.minusDays(112), 365),
+            criarCuidado("Vermífugo", "Drontal Plus (Dose trimestral)", hoje.minusDays(100), 90),
+            criarCuidado("Antipulgas", "NexGard (4 a 10 kg)", hoje.minusDays(25), 30),
+            criarCuidado("Banho", "Banho completo + hidratação", hoje.minusDays(5), 15)
         ));
 
+        toffee.setCuidados(historico);
         petRepository.save(toffee);
     }
 
-    private String carregarFotoBase64(String caminhoClasspath, String mimeType) {
-        try {
-            ClassPathResource resource = new ClassPathResource(caminhoClasspath);
-            byte[] bytes = resource.getInputStream().readAllBytes();
-            return "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(bytes);
-        } catch (Exception e) {
-            return "/img/toffee.jpg";
+    private String carregarFotoToffeeBase64() {
+        String[][] candidatos = {
+            {"static/img/Toffee.jpeg", "image/jpeg"},
+            {"static/img/toffee.jpeg", "image/jpeg"},
+            {"static/img/Toffee.jpg", "image/jpeg"},
+            {"static/img/toffee.jpg", "image/jpeg"}
+        };
+
+        for (String[] item : candidatos) {
+            try {
+                ClassPathResource resource = new ClassPathResource(item[0]);
+                if (resource.exists()) {
+                    byte[] bytes = resource.getInputStream().readAllBytes();
+                    return "data:" + item[1] + ";base64," + Base64.getEncoder().encodeToString(bytes);
+                }
+            } catch (Exception ignored) {
+            }
         }
+        return "/img/Toffee.jpeg";
     }
 
-    private Cuidado criarCuidado(String tipo, String descricao, String data, String proxima) {
+    private Cuidado criarCuidado(String tipo, String descricao, LocalDate data, Integer intervaloDias) {
         Cuidado c = new Cuidado();
         c.setTipo(tipo);
         c.setDescricao(descricao);
-        c.setData(data);
-        c.setProxima(proxima);
+        c.setData(data.toString());
+        c.setProxima(intervaloDias == null ? "" : data.plusDays(intervaloDias).toString());
         return c;
     }
 }

@@ -34,3 +34,5 @@ build/
 
 ### Banco local H2 ###
 data/
+*.mv.db
+*.trace.db

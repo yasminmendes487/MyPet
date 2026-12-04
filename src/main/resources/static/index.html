@@ -7,619 +7,201 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #faf8f5;
-      --surface: #ffffff;
-      --muted: #f3efe9;
-      --text: #1f1a17;
-      --sub: #6b625b;
-      --accent: #c2410c;
-      --accent-hover: #9a3412;
-      --accent-soft: #ffedd5;
-      --border: #e6dfd5;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --late-bg: #fee2e2;
-      --late-text: #991b1b;
-      --r-lg: 20px;
-      --r-md: 14px;
-      --r-sm: 10px;
-      --shadow: 0 8px 24px -8px rgba(31, 26, 23, 0.08);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 60px;
-    }
-
-    h1, h2, h3 {
-      font-family: 'Fraunces', Georgia, serif;
-      letter-spacing: -0.02em;
-    }
-
-    .wrap {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px 16px 0;
-    }
-
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Fraunces', serif;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .btn {
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      border: none;
-      border-radius: var(--r-sm);
-      padding: 10px 16px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: 0.15s ease;
-    }
-
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-secondary:hover { background: var(--muted); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--sub);
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-    .btn-ghost:hover { background: var(--muted); color: var(--text); }
-
-    .btn-del {
-      background: transparent;
-      color: #b91c1c;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-    .btn-del:hover { background: #fee2e2; }
-
-    .pets-bar {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 16px;
-    }
-
-    .pet-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 14px 6px 7px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .pet-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent-hover);
-    }
-    .pet-chip img {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .hero-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .hero-photo {
-      width: 82px;
-      height: 82px;
-      border-radius: 20px;
-      object-fit: cover;
-      border: 2px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .hero-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
-    }
-
-    .tag-raca {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
-    .tag-fase {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
-
-    .hero-name { font-size: 1.7rem; line-height: 1.15; }
-    .hero-sub { color: var(--sub); font-size: 0.9rem; margin-top: 2px; }
-
-    .badges-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-btn {
-      border: 1.5px solid transparent;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .status-btn.selected { box-shadow: 0 0 0 2px var(--text); }
-
-    .b-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .b-late { background: var(--late-bg); color: var(--late-text); }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--muted);
-      padding: 5px;
-      border-radius: var(--r-md);
-      margin-bottom: 16px;
-      overflow-x: auto;
-    }
-
-    .tab {
-      flex: 1;
-      min-width: 110px;
-      padding: 9px 12px;
-      border: none;
-      border-radius: var(--r-sm);
-      background: transparent;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--sub);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .tab.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 6px rgba(31, 26, 23, 0.06);
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    .card-title { font-size: 1.12rem; margin-bottom: 14px; }
-
-    .cuidado-form {
-      display: grid;
-      grid-template-columns: 145px 1.5fr 160px 160px auto;
-      gap: 10px;
-      align-items: end;
-    }
-
-    @media (max-width: 820px) {
-      .cuidado-form { grid-template-columns: 1fr 1fr; }
-      .cuidado-form .submit-col { grid-column: 1 / -1; }
-    }
-    @media (max-width: 520px) {
-      .cuidado-form { grid-template-columns: 1fr; }
-    }
-
-    label.lbl {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--sub);
-      margin-bottom: 4px;
-    }
-
-    input[type="text"],
-    input[type="date"],
-    select,
-    textarea {
-      width: 100%;
-      font-family: inherit;
-      font-size: 0.9rem;
-      color: var(--text);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--r-sm);
-      padding: 9px 12px;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: #fff;
-    }
-    input[readonly] { background: var(--muted); color: var(--sub); }
-
-    .filters {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .cat-list { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .cat-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--sub);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .cat-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .care-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .care-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 5px solid #16a34a;
-      border-radius: var(--r-md);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .care-item.warn { border-left-color: #d97706; }
-    .care-item.late { border-left-color: #dc2626; }
-
-    @media (max-width: 640px) {
-      .care-item { flex-direction: column; align-items: flex-start; }
-      .care-right { width: 100%; justify-content: space-between; }
-    }
-
-    .care-left { display: flex; align-items: flex-start; gap: 12px; }
-
-    .care-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--muted);
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      flex-shrink: 0;
-    }
-
-    .care-title { font-weight: 700; font-size: 0.95rem; }
-    .care-meta {
-      font-size: 0.82rem;
-      color: var(--sub);
-      margin-top: 2px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .late-tag {
-      background: var(--late-bg);
-      color: var(--late-text);
-      font-weight: 700;
-      font-size: 0.76rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .care-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .pill-tag {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: inline-block;
-    }
-    .sub-hint { font-size: 0.74rem; color: var(--sub); text-align: right; margin-top: 2px; }
-
-    .ficha-grid-wrap {
-      display: grid;
-      grid-template-columns: 1fr 190px;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 720px) {
-      .ficha-grid-wrap { grid-template-columns: 1fr; }
-    }
-
-    .fields-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .fields-2 .full { grid-column: 1 / -1; }
-    @media (max-width: 600px) {
-      .fields-2 { grid-template-columns: 1fr; }
-    }
-
-    .photo-box {
-      background: var(--bg);
-      border: 1px dashed #d6ccc0;
-      border-radius: var(--r-md);
-      padding: 14px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .photo-box img {
-      width: 120px;
-      height: 120px;
-      border-radius: 18px;
-      object-fit: cover;
-      border: 2px solid var(--border);
-    }
-
-    .copy-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      padding: 14px;
-      font-size: 0.88rem;
-      white-space: pre-wrap;
-      margin-bottom: 12px;
-    }
-
-    .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    dialog.dlg {
-      border: none;
-      border-radius: var(--r-lg);
-      padding: 0;
-      max-width: 440px;
-      width: calc(100% - 28px);
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 20px 50px rgba(31, 26, 23, 0.22);
-      margin: auto;
-    }
-    dialog.dlg::backdrop { background: rgba(31, 26, 23, 0.45); }
-
-    .dlg-body { padding: 20px; }
-    .dlg-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .dlg-foot {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--text);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: var(--r-sm);
-      font-size: 0.85rem;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(8px);
-      pointer-events: none;
-      transition: 0.2s ease;
-      z-index: 999;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-  </style>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
-  <main class="wrap">
-    <div class="top">
-      <div class="brand">
+  <!-- TELA DE LOGIN -->
+  <div id="login-screen" class="login-overlay">
+    <div class="login-wrapper">
+      <div class="login-kicker">🐾 MYPET</div>
+      <h1 class="login-main-title" id="login-heading">Entrar na sua conta</h1>
+      <p class="login-main-sub">Acesse com e-mail e senha ou sua conta Google.</p>
+
+      <div class="login-card">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-mode="login">Entrar</button>
+          <button type="button" class="auth-tab" data-auth-mode="register">Criar conta</button>
+        </div>
+
+        <button type="button" class="btn-google" id="btn-google-login">
+          <svg width="18" height="18" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Continuar com Google</span>
+        </button>
+
+        <div class="auth-divider">
+          <span>OU COM E-MAIL</span>
+        </div>
+
+        <div id="login-alert" class="login-alert" style="display: none;"></div>
+
+        <form id="login-form">
+          <div class="login-group">
+            <label class="field-label" for="login-email">E-mail</label>
+            <input type="email" id="login-email" placeholder="voce@exemplo.com" required />
+          </div>
+          <div class="login-group">
+            <label class="field-label" for="login-pass">Senha</label>
+            <input type="password" id="login-pass" placeholder="Mínimo 6 caracteres" minlength="6" required />
+          </div>
+          <div class="login-group" id="group-confirm-pass" style="display: none;">
+            <label class="field-label" for="login-pass-confirm">Confirmar senha</label>
+            <input type="password" id="login-pass-confirm" placeholder="Repita a senha" minlength="6" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-auth-submit" id="btn-auth-submit">
+            Entrar com e-mail
+          </button>
+        </form>
+
+        <button type="button" class="btn-forgot" id="btn-forgot-pass">Esqueci minha senha</button>
+        <button type="button" class="btn-forgot" id="btn-back-login" style="display: none;">Voltar para entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <main class="container">
+    <div class="topbar">
+      <div class="brand-logo">
         <span>🐾</span>
         <span>MyPet</span>
       </div>
-      <button type="button" class="btn btn-primary" id="btn-open-pet">+ Novo pet</button>
+      <div class="topbar-actions">
+        <span class="user-badge" id="logged-user-badge"></span>
+        <button type="button" class="btn btn-primary" id="btn-open-new-pet">+ Novo pet</button>
+        <button type="button" class="btn btn-secondary" id="btn-logout">Sair</button>
+      </div>
     </div>
 
-    <section class="pets-bar" id="pets-bar" aria-label="Pets"></section>
+    <section class="pets-strip" id="pets-strip" aria-label="Pets"></section>
 
-    <header class="hero">
+    <header class="hero-card">
       <div class="hero-left">
-        <img id="hero-photo" class="hero-photo" src="/img/Toffee.jpeg" alt="Foto do pet" />
+        <img id="hero-avatar" class="hero-avatar" src="img/Amora.jpg" alt="Foto do pet" />
         <div>
-          <div class="hero-tags">
-            <span class="tag-raca" id="hero-raca">Shih-Tzu</span>
-            <span class="tag-fase" id="hero-fase"></span>
-          </div>
-          <h1 class="hero-name" id="hero-nome">Toffee</h1>
-          <p class="hero-sub" id="hero-idade">Carregando...</p>
+          <div class="hero-kicker">🐾 MYPET</div>
+          <h1 class="hero-name" id="hero-nome">Amora</h1>
+          <p class="hero-sub" id="hero-sub">Shih-Tzu • Carregando...</p>
         </div>
       </div>
 
-      <div class="badges-row">
-        <button type="button" class="status-btn b-ok" id="st-ok" data-st="ok">0 Em dia</button>
-        <button type="button" class="status-btn b-warn" id="st-warn" data-st="warn">0 Vence em breve</button>
-        <button type="button" class="status-btn b-late" id="st-late" data-st="late">0 Atrasado</button>
-        <button type="button" class="btn btn-del" id="btn-del-pet">Excluir</button>
+      <div class="status-summary">
+        <button type="button" class="status-pill pill-ok" id="filter-ok" data-status="ok">0 Em dia</button>
+        <button type="button" class="status-pill pill-soon" id="filter-soon" data-status="soon">0 Vence em breve</button>
+        <button type="button" class="status-pill pill-warn" id="filter-warn" data-status="warn">0 A vencer</button>
+        <button type="button" class="status-pill pill-late" id="filter-late" data-status="late">0 Atrasado</button>
       </div>
     </header>
 
-    <nav class="tabs">
-      <button type="button" class="tab active" data-tab="ficha">Ficha</button>
-      <button type="button" class="tab" data-tab="cuidados">Cuidados</button>
-      <button type="button" class="tab" data-tab="resumo">Resumo (WhatsApp)</button>
-      <button type="button" class="tab" data-tab="veterinario">Para o Veterinário</button>
+    <nav class="tabs-nav">
+      <button type="button" class="tab-btn active" data-tab="ficha">Ficha</button>
+      <button type="button" class="tab-btn" data-tab="cuidados">Cuidados</button>
+      <button type="button" class="tab-btn" data-tab="veterinario">Para o veterinário</button>
     </nav>
 
     <!-- ABA 1: FICHA -->
-    <section id="tab-ficha" class="panel active">
+    <section id="tab-ficha" class="tab-panel active">
       <div class="card">
-        <h2 class="card-title">Ficha do pet</h2>
         <form id="form-ficha">
-          <div class="ficha-grid-wrap">
-            <div class="fields-2">
+          <div class="ficha-layout">
+            <div class="form-grid">
               <div>
-                <label class="lbl" for="f-nome">Nome *</label>
-                <input type="text" id="f-nome" required />
+                <label class="field-label" for="ficha-nome">Nome *</label>
+                <input type="text" id="ficha-nome" required />
               </div>
               <div>
-                <label class="lbl" for="f-raca">Raça</label>
-                <input type="text" id="f-raca" />
+                <label class="field-label" for="ficha-raca">Raça</label>
+                <input type="text" id="ficha-raca" />
               </div>
               <div>
-                <label class="lbl" for="f-nasc">Nascimento</label>
-                <input type="date" id="f-nasc" />
+                <label class="field-label" for="ficha-nasc">Data de nascimento</label>
+                <input type="date" id="ficha-nasc" />
               </div>
               <div>
-                <label class="lbl" for="f-idade">Idade</label>
-                <input type="text" id="f-idade" readonly />
+                <label class="field-label" for="ficha-pelagem">Tipo de pelagem</label>
+                <input type="text" id="ficha-pelagem" />
               </div>
               <div>
-                <label class="lbl" for="f-peso">Peso</label>
-                <input type="text" id="f-peso" placeholder="Ex: 6,2 kg" />
+                <label class="field-label" for="ficha-vet-nome">Veterinário / Clínica</label>
+                <input type="text" id="ficha-vet-nome" placeholder="Dra. Maria Silva — Clínica VetCare" />
               </div>
               <div>
-                <label class="lbl" for="f-pelagem">Pelagem</label>
-                <input type="text" id="f-pelagem" />
-              </div>
-              <div>
-                <label class="lbl" for="f-vet-nome">Nome do veterinário</label>
-                <input type="text" id="f-vet-nome" placeholder="Ex: Dra. Camila Rocha" />
-              </div>
-              <div>
-                <label class="lbl" for="f-vet">Telefone do veterinário</label>
-                <input type="text" id="f-vet" placeholder="Ex: (67) 99241-8830" />
+                <label class="field-label" for="ficha-vet-tel">Telefone do veterinário</label>
+                <input type="text" id="ficha-vet-tel" placeholder="(67) 99241-8830" />
               </div>
               <div class="full">
-                <label class="lbl" for="f-alim">Alimentação</label>
-                <textarea id="f-alim" rows="2"></textarea>
+                <label class="field-label" for="ficha-alimentacao">Alimentação diária</label>
+                <textarea id="ficha-alimentacao" rows="2"></textarea>
+              </div>
+              <div>
+                <label class="field-label" for="ficha-alergias">Alergias</label>
+                <textarea id="ficha-alergias" rows="2"></textarea>
+              </div>
+              <div>
+                <label class="field-label" for="ficha-medicamentos">Medicamentos em uso</label>
+                <textarea id="ficha-medicamentos" rows="2"></textarea>
               </div>
               <div class="full">
-                <label class="lbl" for="f-alerg">Alergias</label>
-                <textarea id="f-alerg" rows="2"></textarea>
-              </div>
-              <div class="full">
-                <label class="lbl" for="f-med">Medicamentos em uso</label>
-                <textarea id="f-med" rows="2"></textarea>
-              </div>
-              <div class="full">
-                <label class="lbl" for="f-obs">Observações</label>
-                <textarea id="f-obs" rows="2"></textarea>
+                <label class="field-label" for="ficha-comportamento">Observações de comportamento</label>
+                <textarea id="ficha-comportamento" rows="2"></textarea>
               </div>
             </div>
 
-            <div class="photo-box">
-              <img id="f-photo" src="/img/Toffee.jpeg" alt="Foto" />
-              <label for="f-photo-file" class="btn btn-secondary" style="width:100%; cursor:pointer;">📷 Trocar foto</label>
-              <input type="file" id="f-photo-file" accept="image/*" hidden />
+            <div class="foto-panel">
+              <img id="ficha-foto-preview" src="img/Amora.jpg" alt="Foto do pet" />
+              <label for="ficha-foto-input" id="btn-change-foto" class="btn btn-secondary btn-pill-round">📷 Trocar foto</label>
+              <input type="file" id="ficha-foto-input" accept="image/*" hidden />
             </div>
           </div>
 
-          <div style="margin-top:16px;">
-            <button type="submit" class="btn btn-primary">Salvar ficha</button>
+          <button type="submit" class="btn btn-primary btn-save-wide">Salvar ficha</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Peso</h2>
+        <form id="form-peso" class="peso-form">
+          <div>
+            <label class="field-label" for="peso-data">Data</label>
+            <input type="date" id="peso-data" required />
+          </div>
+          <div>
+            <label class="field-label" for="peso-valor">Peso (kg)</label>
+            <input type="text" id="peso-valor" placeholder="Ex: 5,8" required />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary btn-pill-round">Registrar peso</button>
           </div>
         </form>
+
+        <div id="peso-chart-wrap" class="peso-chart-wrap"></div>
+        <div id="peso-list" class="peso-list"></div>
+      </div>
+
+      <div class="danger-box">
+        <div>
+          <h4>Excluir este pet</h4>
+          <p>Apaga a ficha, os cuidados e os pesos. Não dá pra desfazer.</p>
+        </div>
+        <button type="button" class="btn btn-danger-pill" id="btn-delete-pet">🗑️ Excluir pet</button>
       </div>
     </section>
 
     <!-- ABA 2: CUIDADOS -->
-    <section id="tab-cuidados" class="panel">
+    <section id="tab-cuidados" class="tab-panel">
       <div class="card">
         <h2 class="card-title">Registrar cuidado</h2>
-        <form id="form-cuidado" class="cuidado-form">
+        <form id="form-novo-cuidado" class="cuidado-form-grid">
           <div>
-            <label class="lbl" for="c-tipo">Tipo</label>
-            <select id="c-tipo">
+            <label class="field-label" for="cuidado-tipo">Tipo</label>
+            <select id="cuidado-tipo">
               <option value="Vacina">Vacina</option>
               <option value="Vermífugo">Vermífugo</option>
               <option value="Antipulgas">Antipulgas</option>
@@ -628,61 +210,52 @@
             </select>
           </div>
           <div>
-            <label class="lbl" for="c-desc">Descrição</label>
-            <input type="text" id="c-desc" placeholder="Ex: V10 Reforço, NexGard..." required />
+            <label class="field-label" for="cuidado-desc">Descrição</label>
+            <input type="text" id="cuidado-desc" placeholder="Ex: V10 Reforço, NexGard..." required />
           </div>
           <div>
-            <label class="lbl" for="c-data">Data real</label>
-            <input type="date" id="c-data" required />
+            <label class="field-label" for="cuidado-data">Data real</label>
+            <input type="date" id="cuidado-data" required />
           </div>
           <div>
-            <label class="lbl" for="c-prox">Próxima</label>
-            <input type="date" id="c-prox" />
+            <label class="field-label" for="cuidado-proxima">Próxima</label>
+            <input type="date" id="cuidado-proxima" />
           </div>
-          <div class="submit-col">
-            <button type="submit" class="btn btn-primary" style="width:100%;">Registrar</button>
+          <div class="btn-submit-cuidado">
+            <button type="submit" class="btn btn-primary btn-full-center">Registrar</button>
           </div>
         </form>
       </div>
 
-      <div class="filters">
-        <div class="cat-list" id="cat-list">
-          <button type="button" class="cat-btn active" data-cat="Todos">Todos</button>
-          <button type="button" class="cat-btn" data-cat="Vacina">Vacina</button>
-          <button type="button" class="cat-btn" data-cat="Vermífugo">Vermífugo</button>
-          <button type="button" class="cat-btn" data-cat="Antipulgas">Antipulgas</button>
-          <button type="button" class="cat-btn" data-cat="Banho">Banho</button>
-          <button type="button" class="cat-btn" data-cat="Tosa">Tosa</button>
+      <div class="filter-bar">
+        <div class="cat-pills">
+          <button type="button" class="cat-pill active" data-cat="Todos">Todos</button>
+          <button type="button" class="cat-pill" data-cat="Vacina">Vacina</button>
+          <button type="button" class="cat-pill" data-cat="Vermífugo">Vermífugo</button>
+          <button type="button" class="cat-pill" data-cat="Antipulgas">Antipulgas</button>
+          <button type="button" class="cat-pill" data-cat="Banho">Banho</button>
+          <button type="button" class="cat-pill" data-cat="Tosa">Tosa</button>
         </div>
-        <button type="button" class="btn btn-ghost" id="btn-clear-filter" style="display:none;">Limpar filtros</button>
+        <button type="button" class="btn-ghost" id="btn-clear-filters" style="display:none;">Limpar filtros</button>
       </div>
 
-      <div id="care-list" class="care-list"></div>
+      <div id="cuidados-list" class="cuidados-list"></div>
     </section>
 
-    <!-- ABA 3: RESUMO -->
-    <section id="tab-resumo" class="panel">
-      <div class="card">
-        <h2 class="card-title">Cartão resumo (WhatsApp)</h2>
-        <div id="resumo-text" class="copy-box"></div>
-        <button type="button" class="btn btn-primary" id="btn-copy-resumo">📋 Copiar resumo</button>
-      </div>
-    </section>
-
-    <!-- ABA 4: VETERINÁRIO -->
-    <section id="tab-veterinario" class="panel">
+    <!-- ABA 3: PARA O VETERINÁRIO -->
+    <section id="tab-veterinario" class="tab-panel">
       <div class="card">
         <h2 class="card-title">Relatório pré-consulta</h2>
-        <div style="margin-bottom:12px;">
-          <label class="lbl" for="vet-input">Observações para a consulta</label>
-          <textarea id="vet-input" rows="3" placeholder="Descreva sintomas ou dúvidas..."></textarea>
+        <div class="vet-input-group">
+          <label class="field-label" for="vet-obs">Observações para a consulta</label>
+          <textarea id="vet-obs" rows="3" placeholder="Descreva sintomas, mudanças de apetite ou dúvidas..."></textarea>
         </div>
-        <button type="button" class="btn btn-primary" id="btn-gen-vet">🩺 Gerar relatório</button>
+        <button type="button" class="btn btn-primary" id="btn-generate-vet">🩺 Gerar relatório</button>
 
-        <div id="vet-box-wrap" style="display:none; margin-top:16px;">
-          <div id="vet-text" class="copy-box"></div>
-          <div class="row-btns">
-            <button type="button" class="btn btn-primary" id="btn-copy-vet">📋 Copiar</button>
+        <div id="vet-output-wrapper" class="vet-output-wrapper" style="display:none;">
+          <div id="vet-output-box" class="preview-box"></div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btn-copy-vet">📋 Copiar relatório</button>
             <button type="button" class="btn btn-secondary" id="btn-wa-vet">💬 Enviar no WhatsApp</button>
           </div>
         </div>
@@ -691,637 +264,77 @@
   </main>
 
   <!-- MODAL NOVO PET -->
-  <dialog id="dlg-pet" class="dlg">
-    <form id="form-pet" class="dlg-body">
-      <div class="dlg-head">
+  <dialog id="modal-new-pet" class="modal">
+    <form id="form-new-pet" class="modal-body">
+      <div class="modal-header">
         <h3>🐾 Novo pet</h3>
-        <button type="button" class="btn btn-ghost" id="close-dlg-pet">✕</button>
+        <button type="button" class="btn-ghost" id="btn-close-new-pet">✕</button>
       </div>
-      <div class="fields-2">
+      <div class="form-grid">
         <div class="full">
-          <label class="lbl" for="p-nome">Nome *</label>
-          <input type="text" id="p-nome" required />
+          <label class="field-label" for="new-pet-nome">Nome *</label>
+          <input type="text" id="new-pet-nome" required />
         </div>
         <div>
-          <label class="lbl" for="p-raca">Raça</label>
-          <input type="text" id="p-raca" />
+          <label class="field-label" for="new-pet-raca">Raça</label>
+          <input type="text" id="new-pet-raca" />
         </div>
         <div>
-          <label class="lbl" for="p-nasc">Nascimento</label>
-          <input type="date" id="p-nasc" />
+          <label class="field-label" for="new-pet-nasc">Nascimento</label>
+          <input type="date" id="new-pet-nasc" />
         </div>
         <div class="full">
-          <label class="lbl" for="p-foto">Foto (opcional)</label>
-          <input type="file" id="p-foto" accept="image/*" />
+          <label class="field-label" for="new-pet-foto">Foto (opcional)</label>
+          <input type="file" id="new-pet-foto" accept="image/*" />
         </div>
       </div>
-      <div class="dlg-foot">
-        <button type="button" class="btn btn-secondary" id="cancel-dlg-pet">Cancelar</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-new-pet">Cancelar</button>
         <button type="submit" class="btn btn-primary">Salvar</button>
       </div>
     </form>
   </dialog>
 
-  <!-- MODAL ATUALIZAR DATA -->
-  <dialog id="dlg-edit" class="dlg">
-    <form id="form-edit" class="dlg-body">
-      <div class="dlg-head">
-        <h3 id="edit-title">Atualizar cuidado</h3>
-        <button type="button" class="btn btn-ghost" id="close-dlg-edit">✕</button>
+  <!-- MODAL EDITAR CUIDADO -->
+  <dialog id="modal-edit-cuidado" class="modal">
+    <form id="form-edit-cuidado" class="modal-body">
+      <div class="modal-header">
+        <h3>Editar cuidado</h3>
+        <button type="button" class="btn-ghost" id="btn-close-edit-cuidado">✕</button>
       </div>
-      <div class="fields-2">
-        <div class="full">
-          <label class="lbl" for="e-desc">Descrição</label>
-          <input type="text" id="e-desc" required />
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="edit-cuidado-tipo">Tipo</label>
+          <select id="edit-cuidado-tipo">
+            <option value="Vacina">Vacina</option>
+            <option value="Vermífugo">Vermífugo</option>
+            <option value="Antipulgas">Antipulgas</option>
+            <option value="Banho">Banho</option>
+            <option value="Tosa">Tosa</option>
+          </select>
         </div>
         <div>
-          <label class="lbl" for="e-data">Data real</label>
-          <input type="date" id="e-data" required />
+          <label class="field-label" for="edit-cuidado-desc">Descrição</label>
+          <input type="text" id="edit-cuidado-desc" required />
         </div>
         <div>
-          <label class="lbl" for="e-prox">Próxima</label>
-          <input type="date" id="e-prox" />
+          <label class="field-label" for="edit-cuidado-data">Data realizada</label>
+          <input type="date" id="edit-cuidado-data" required />
+        </div>
+        <div>
+          <label class="field-label" for="edit-cuidado-proxima">Próxima data</label>
+          <input type="date" id="edit-cuidado-proxima" />
         </div>
       </div>
-      <div style="margin-top:8px;">
-        <button type="button" class="btn btn-ghost" id="btn-today-edit">Usar data de hoje e calcular próximo</button>
-      </div>
-      <div class="dlg-foot">
-        <button type="button" class="btn btn-secondary" id="cancel-dlg-edit">Cancelar</button>
-        <button type="submit" class="btn btn-primary">Salvar</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-edit-cuidado">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar alterações</button>
       </div>
     </form>
   </dialog>
 
   <div id="toast" class="toast"></div>
 
-  <script>
-    const API = '/api/pets';
-    const FOTO_TOFFEE = '/img/Toffee.jpeg';
-
-    const INTERVALOS = {
-      'Vacina': 365,
-      'Vermífugo': 90,
-      'Antipulgas': 30,
-      'Banho': 15,
-      'Tosa': 60
-    };
-
-    const ICONES = {
-      'Vacina': '💉',
-      'Vermífugo': '💊',
-      'Antipulgas': '🛡️',
-      'Banho': '🛁',
-      'Tosa': '✂️'
-    };
-
-    const FALLBACK_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
-        <rect width="140" height="140" rx="28" fill="#ffedd5"/>
-        <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="60">🐶</text>
-      </svg>`
-    );
-
-    function hojeISO() {
-      const n = new Date();
-      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
-    }
-
-    function addDias(iso, dias) {
-      if (!iso || !dias) return '';
-      const [y, m, d] = iso.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      dt.setDate(dt.getDate() + Number(dias));
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    }
-
-    function parseLocal(iso) {
-      if (!iso) return null;
-      const clean = iso.includes('/') ? iso.split('/').reverse().join('-') : iso;
-      const [y, m, d] = clean.split('-').map(Number);
-      if (!y || !m || !d) return null;
-      return new Date(y, m - 1, d);
-    }
-
-    function fmtBR(iso) {
-      if (!iso) return '—';
-      const clean = iso.includes('/') ? iso.split('/').reverse().join('-') : iso;
-      const [y, m, d] = clean.split('-');
-      return (y && m && d) ? `${d}/${m}/${y}` : iso;
-    }
-
-    function idadeTexto(nascISO) {
-      const n = parseLocal(nascISO);
-      if (!n) return 'Nascimento não informado';
-      const h = new Date();
-      let a = h.getFullYear() - n.getFullYear();
-      let m = h.getMonth() - n.getMonth();
-      if (h.getDate() < n.getDate()) m--;
-      if (m < 0) { a--; m += 12; }
-      if (a < 0) return 'Recém-nascido';
-      if (a === 0 && m === 0) return 'Menos de 1 mês';
-      if (a === 0) return `${m} ${m === 1 ? 'mês' : 'meses'}`;
-      if (m === 0) return `${a} ${a === 1 ? 'ano' : 'anos'}`;
-      return `${a} ${a === 1 ? 'ano' : 'anos'} e ${m} ${m === 1 ? 'mês' : 'meses'}`;
-    }
-
-    function faseVida(nascISO) {
-      const n = parseLocal(nascISO);
-      if (!n) return null;
-      const h = new Date();
-      let meses = (h.getFullYear() - n.getFullYear()) * 12 + (h.getMonth() - n.getMonth());
-      if (h.getDate() < n.getDate()) meses--;
-      if (meses < 12) return { txt: 'Filhote', bg: '#fef3c7', fg: '#92400e' };
-      if (meses < 36) return { txt: 'Jovem', bg: '#e0f2fe', fg: '#075985' };
-      if (meses < 96) return { txt: 'Adulto', bg: '#dcfce7', fg: '#166534' };
-      return { txt: 'Sênior', bg: '#f3e8ff', fg: '#6b21a8' };
-    }
-
-    function statusCuidado(proxISO) {
-      if (!proxISO) return { type: 'ok', label: 'Em dia', sub: 'Concluído', cls: 'b-ok' };
-      const hoje = new Date();
-      hoje.setHours(0, 0, 0, 0);
-      const prox = parseLocal(proxISO);
-      if (!prox) return { type: 'ok', label: 'Em dia', sub: '', cls: 'b-ok' };
-      const diff = Math.round((prox - hoje) / 86400000);
-      if (diff < 0) return { type: 'late', label: 'Atrasado', sub: 'Tomar o mais rápido possível', cls: 'b-late' };
-      if (diff === 0) return { type: 'warn', label: 'Vence hoje', sub: 'Hoje', cls: 'b-warn' };
-      if (diff <= 7) return { type: 'warn', label: 'Vence em breve', sub: `Em ${diff} ${diff === 1 ? 'dia' : 'dias'}`, cls: 'b-warn' };
-      return { type: 'ok', label: 'Em dia', sub: `Em ${diff} dias`, cls: 'b-ok' };
-    }
-
-    function formatarVet(pet) {
-      return [pet.nomeVeterinario, pet.telefoneVeterinario].filter(Boolean).join(' • ') || '—';
-    }
-
-    function seedToffee() {
-      const h = hojeISO();
-      return [{
-        id: null,
-        nome: 'Toffee',
-        raca: 'Shih-Tzu',
-        dataNascimento: '2024-04-16',
-        pesoAtual: '6,2 kg',
-        tipoPelagem: 'Longa e sedosa',
-        nomeVeterinario: '',
-        telefoneVeterinario: '(67) 99241-8830',
-        alimentacao: '55g de ração específica para Shih-Tzu 2x ao dia (110g/dia)',
-        alergias: 'Nenhuma',
-        medicamentos: 'Nenhum',
-        comportamento: 'Brincalhão e dócil.',
-        fotoUrl: FOTO_TOFFEE,
-        cuidados: [
-          { tipo: 'Vacina', descricao: 'V10 (Reforço anual)', data: addDias(h, -112), proxima: addDias(h, 253) },
-          { tipo: 'Vacina', descricao: 'Antirrábica (Reforço anual)', data: addDias(h, -112), proxima: addDias(h, 253) },
-          { tipo: 'Vermífugo', descricao: 'Drontal Plus', data: addDias(h, -100), proxima: addDias(h, -10) },
-          { tipo: 'Antipulgas', descricao: 'NexGard (4 a 10 kg)', data: addDias(h, -25), proxima: addDias(h, 5) },
-          { tipo: 'Banho', descricao: 'Banho completo', data: addDias(h, -5), proxima: addDias(h, 10) }
-        ]
-      }];
-    }
-
-    const state = {
-      pets: [],
-      selectedId: null,
-      stFilter: null,
-      catFilter: 'Todos',
-      editIdx: null
-    };
-
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
-    }
-
-    function esc(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-
-    async function carregar() {
-      try {
-        const r = await fetch(API);
-        if (r.ok) {
-          const arr = await r.json();
-          state.pets = arr.length ? arr : seedToffee();
-        } else {
-          state.pets = seedToffee();
-        }
-      } catch (_) {
-        state.pets = seedToffee();
-      }
-      if (!state.selectedId || !state.pets.some(p => p.id === state.selectedId)) {
-        state.selectedId = state.pets[0]?.id ?? null;
-      }
-      render();
-    }
-
-    async function salvarPet(pet) {
-      try {
-        const r = await fetch(API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(pet)
-        });
-        if (r.ok) {
-          const salvo = await r.json();
-          state.selectedId = salvo.id;
-          await carregar();
-          return;
-        }
-      } catch (_) {}
-      render();
-    }
-
-    async function removerPet(id) {
-      if (id != null) {
-        try { await fetch(`${API}/${id}`, { method: 'DELETE' }); } catch (_) {}
-      }
-      state.pets = state.pets.filter(p => p.id !== id);
-      state.selectedId = state.pets[0]?.id ?? null;
-      await carregar();
-    }
-
-    function petAtual() {
-      return state.pets.find(p => p.id === state.selectedId) || state.pets[0] || null;
-    }
-
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
-        document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
-      });
-    });
-
-    function render() {
-      const bar = document.getElementById('pets-bar');
-      bar.innerHTML = state.pets.map(p => `
-        <button type="button" class="pet-chip ${p.id === state.selectedId ? 'active' : ''}" data-id="${p.id}">
-          <img src="${p.fotoUrl || FOTO_TOFFEE}" onerror="this.src='${FALLBACK_IMG}'" alt="${esc(p.nome)}" />
-          <span>${esc(p.nome)}</span>
-        </button>
-      `).join('');
-
-      bar.querySelectorAll('.pet-chip').forEach(b => {
-        b.addEventListener('click', () => {
-          state.selectedId = b.dataset.id === 'null' ? null : Number(b.dataset.id);
-          state.stFilter = null;
-          state.catFilter = 'Todos';
-          document.getElementById('vet-box-wrap').style.display = 'none';
-          render();
-        });
-      });
-
-      const pet = petAtual();
-      if (!pet) return;
-
-      const hp = document.getElementById('hero-photo');
-      hp.onerror = () => { hp.src = FALLBACK_IMG; };
-      hp.src = pet.fotoUrl || FOTO_TOFFEE;
-
-      document.getElementById('hero-raca').textContent = pet.raca || 'SRD';
-      document.getElementById('hero-nome').textContent = pet.nome;
-      document.getElementById('hero-idade').textContent = idadeTexto(pet.dataNascimento);
-
-      const faseEl = document.getElementById('hero-fase');
-      const fase = faseVida(pet.dataNascimento);
-      if (fase) {
-        faseEl.style.display = 'inline-block';
-        faseEl.style.background = fase.bg;
-        faseEl.style.color = fase.fg;
-        faseEl.textContent = fase.txt;
-      } else {
-        faseEl.style.display = 'none';
-      }
-
-      const cuidados = pet.cuidados || [];
-      let ok = 0, warn = 0, late = 0;
-      cuidados.forEach(c => {
-        const s = statusCuidado(c.proxima).type;
-        if (s === 'ok') ok++;
-        else if (s === 'warn') warn++;
-        else if (s === 'late') late++;
-      });
-
-      document.getElementById('st-ok').textContent = `✓ ${ok} Em dia`;
-      document.getElementById('st-warn').textContent = `⏳ ${warn} Vence em breve`;
-      document.getElementById('st-late').textContent = `🚨 ${late} Atrasado`;
-      document.querySelectorAll('.status-btn').forEach(b => b.classList.toggle('selected', state.stFilter === b.dataset.st));
-
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === state.catFilter));
-      document.getElementById('btn-clear-filter').style.display = (state.stFilter || state.catFilter !== 'Todos') ? 'inline-flex' : 'none';
-
-      let lista = cuidados.map((c, idx) => ({ c, idx, st: statusCuidado(c.proxima) }));
-      if (state.stFilter) lista = lista.filter(x => x.st.type === state.stFilter);
-      if (state.catFilter !== 'Todos') lista = lista.filter(x => x.c.tipo === state.catFilter);
-
-      const ordem = { late: 0, warn: 1, ok: 2 };
-      lista.sort((a, b) => ordem[a.st.type] - ordem[b.st.type]);
-
-      const listEl = document.getElementById('care-list');
-      if (!lista.length) {
-        listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--sub);">Nenhum cuidado encontrado.</div>`;
-      } else {
-        listEl.innerHTML = lista.map(({ c, idx, st }) => {
-          const datasHtml = st.type === 'late'
-            ? `<span>Feito em ${fmtBR(c.data)}</span><span class="late-tag">🚨 Atrasado — tomar o mais rápido possível</span>`
-            : `<span>Feito em ${fmtBR(c.data)}</span>${c.proxima ? `<span>•</span><span>Próxima: ${fmtBR(c.proxima)}</span>` : ''}`;
-
-          return `
-            <div class="care-item ${st.type}">
-              <div class="care-left">
-                <div class="care-icon">${ICONES[c.tipo] || '🐾'}</div>
-                <div>
-                  <div class="care-title">${esc(c.tipo)} — ${esc(c.descricao)}</div>
-                  <div class="care-meta">${datasHtml}</div>
-                </div>
-              </div>
-              <div class="care-right">
-                <div>
-                  <span class="pill-tag ${st.cls}">${st.label}</span>
-                  ${st.sub ? `<div class="sub-hint">${st.sub}</div>` : ''}
-                </div>
-                <button type="button" class="btn btn-secondary btn-upd" data-idx="${idx}">Atualizar data</button>
-                <button type="button" class="btn btn-del btn-rm" data-idx="${idx}">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        listEl.querySelectorAll('.btn-upd').forEach(b => b.addEventListener('click', () => abrirEdit(Number(b.dataset.idx))));
-        listEl.querySelectorAll('.btn-rm').forEach(b => b.addEventListener('click', async () => {
-          pet.cuidados.splice(Number(b.dataset.idx), 1);
-          await salvarPet(pet);
-          toast('Removido.');
-        }));
-      }
-
-      document.getElementById('f-nome').value = pet.nome || '';
-      document.getElementById('f-raca').value = pet.raca || '';
-      document.getElementById('f-nasc').value = pet.dataNascimento || '';
-      document.getElementById('f-idade').value = pet.dataNascimento ? idadeTexto(pet.dataNascimento) : '';
-      document.getElementById('f-peso').value = pet.pesoAtual || '';
-      document.getElementById('f-pelagem').value = pet.tipoPelagem || '';
-      document.getElementById('f-vet-nome').value = pet.nomeVeterinario || '';
-      document.getElementById('f-vet').value = pet.telefoneVeterinario || '';
-      document.getElementById('f-alim').value = pet.alimentacao || '';
-      document.getElementById('f-alerg').value = pet.alergias || '';
-      document.getElementById('f-med').value = pet.medicamentos || '';
-      document.getElementById('f-obs').value = pet.comportamento || '';
-
-      const fp = document.getElementById('f-photo');
-      fp.onerror = () => { fp.src = FALLBACK_IMG; };
-      fp.src = pet.fotoUrl || FOTO_TOFFEE;
-
-      const linhas = cuidados.length
-        ? cuidados.map(c => {
-            const st = statusCuidado(c.proxima);
-            const info = st.type === 'late' ? 'ATRASADO (tomar o mais rápido possível)' : (c.proxima ? `próxima em ${fmtBR(c.proxima)}` : 'concluído');
-            return `• ${c.tipo} (${c.descricao}): ${info}`;
-          }).join('\n')
-        : '• Nenhum cuidado registrado.';
-
-      document.getElementById('resumo-text').textContent =
-`🐾 *${pet.nome.toUpperCase()}*
-• *Raça:* ${pet.raca || '—'}
-• *Idade:* ${idadeTexto(pet.dataNascimento)}
-• *Peso:* ${pet.pesoAtual || '—'}
-• *Alimentação:* ${pet.alimentacao || '—'}
-• *Alergias:* ${pet.alergias || 'Nenhuma'}
-• *Medicamentos:* ${pet.medicamentos || 'Nenhum'}
-• *Veterinário:* ${formatarVet(pet)}
-
-📅 *CUIDADOS:*
-${linhas}`;
-    }
-
-    const cTipo = document.getElementById('c-tipo');
-    const cData = document.getElementById('c-data');
-    const cProx = document.getElementById('c-prox');
-
-    function calcProxNovo() {
-      if (cData.value && INTERVALOS[cTipo.value]) {
-        cProx.value = addDias(cData.value, INTERVALOS[cTipo.value]);
-      }
-    }
-
-    cTipo.addEventListener('change', calcProxNovo);
-    cData.addEventListener('change', calcProxNovo);
-
-    document.getElementById('form-cuidado').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pet = petAtual();
-      if (!pet) return;
-      pet.cuidados = pet.cuidados || [];
-      pet.cuidados.unshift({
-        tipo: cTipo.value,
-        descricao: document.getElementById('c-desc').value.trim(),
-        data: cData.value,
-        proxima: cProx.value || ''
-      });
-      document.getElementById('c-desc').value = '';
-      cData.value = hojeISO();
-      calcProxNovo();
-      await salvarPet(pet);
-      toast('Cuidado salvo!');
-    });
-
-    const dlgEdit = document.getElementById('dlg-edit');
-    function abrirEdit(idx) {
-      const pet = petAtual();
-      const item = (pet?.cuidados || [])[idx];
-      if (!item) return;
-      state.editIdx = idx;
-      document.getElementById('edit-title').textContent = `${item.tipo} — Atualizar data`;
-      document.getElementById('e-desc').value = item.descricao || '';
-      document.getElementById('e-data').value = item.data || hojeISO();
-      document.getElementById('e-prox').value = item.proxima || '';
-      dlgEdit.showModal();
-    }
-
-    document.getElementById('btn-today-edit').addEventListener('click', () => {
-      const pet = petAtual();
-      const item = (pet?.cuidados || [])[state.editIdx];
-      const h = hojeISO();
-      document.getElementById('e-data').value = h;
-      if (item && INTERVALOS[item.tipo]) {
-        document.getElementById('e-prox').value = addDias(h, INTERVALOS[item.tipo]);
-      }
-    });
-
-    document.getElementById('close-dlg-edit').addEventListener('click', () => dlgEdit.close());
-    document.getElementById('cancel-dlg-edit').addEventListener('click', () => dlgEdit.close());
-
-    document.getElementById('form-edit').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pet = petAtual();
-      const item = (pet?.cuidados || [])[state.editIdx];
-      if (!item) return;
-      item.descricao = document.getElementById('e-desc').value.trim() || item.descricao;
-      item.data = document.getElementById('e-data').value;
-      item.proxima = document.getElementById('e-prox').value || '';
-      dlgEdit.close();
-      await salvarPet(pet);
-      toast('Data atualizada!');
-    });
-
-    document.getElementById('f-nasc').addEventListener('change', (e) => {
-      document.getElementById('f-idade').value = e.target.value ? idadeTexto(e.target.value) : '';
-    });
-
-    document.getElementById('f-photo-file').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const fr = new FileReader();
-      fr.onload = async (ev) => {
-        const pet = petAtual();
-        if (!pet) return;
-        pet.fotoUrl = ev.target.result;
-        await salvarPet(pet);
-        toast('Foto atualizada!');
-      };
-      fr.readAsDataURL(file);
-    });
-
-    document.getElementById('form-ficha').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pet = petAtual();
-      if (!pet) return;
-      pet.nome = document.getElementById('f-nome').value.trim() || pet.nome;
-      pet.raca = document.getElementById('f-raca').value.trim();
-      pet.dataNascimento = document.getElementById('f-nasc').value;
-      pet.pesoAtual = document.getElementById('f-peso').value.trim();
-      pet.tipoPelagem = document.getElementById('f-pelagem').value.trim();
-      pet.nomeVeterinario = document.getElementById('f-vet-nome').value.trim();
-      pet.telefoneVeterinario = document.getElementById('f-vet').value.trim();
-      pet.alimentacao = document.getElementById('f-alim').value.trim();
-      pet.alergias = document.getElementById('f-alerg').value.trim();
-      pet.medicamentos = document.getElementById('f-med').value.trim();
-      pet.comportamento = document.getElementById('f-obs').value.trim();
-      await salvarPet(pet);
-      toast('Ficha salva!');
-    });
-
-    const dlgPet = document.getElementById('dlg-pet');
-    document.getElementById('btn-open-pet').addEventListener('click', () => {
-      document.getElementById('form-pet').reset();
-      dlgPet.showModal();
-    });
-    document.getElementById('close-dlg-pet').addEventListener('click', () => dlgPet.close());
-    document.getElementById('cancel-dlg-pet').addEventListener('click', () => dlgPet.close());
-
-    document.getElementById('form-pet').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nome = document.getElementById('p-nome').value.trim();
-      if (!nome) return;
-      const file = document.getElementById('p-foto').files[0];
-
-      const criar = async (foto) => {
-        dlgPet.close();
-        await salvarPet({
-          nome,
-          raca: document.getElementById('p-raca').value.trim() || 'SRD',
-          dataNascimento: document.getElementById('p-nasc').value,
-          pesoAtual: '',
-          tipoPelagem: '',
-          nomeVeterinario: '',
-          telefoneVeterinario: '',
-          alimentacao: '',
-          alergias: '',
-          medicamentos: '',
-          comportamento: '',
-          fotoUrl: foto || FALLBACK_IMG,
-          cuidados: []
-        });
-        toast(`${nome} adicionado!`);
-      };
-
-      if (file) {
-        const fr = new FileReader();
-        fr.onload = (ev) => criar(ev.target.result);
-        fr.readAsDataURL(file);
-      } else {
-        await criar(null);
-      }
-    });
-
-    document.getElementById('btn-del-pet').addEventListener('click', async () => {
-      if (state.pets.length <= 1) { toast('Mantenha ao menos um pet.'); return; }
-      const pet = petAtual();
-      if (pet && confirm(`Excluir ${pet.nome}?`)) {
-        await removerPet(pet.id);
-        toast('Pet removido.');
-      }
-    });
-
-    document.querySelectorAll('.status-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        state.stFilter = state.stFilter === b.dataset.st ? null : b.dataset.st;
-        document.querySelector('.tab[data-tab="cuidados"]').click();
-        render();
-      });
-    });
-
-    document.querySelectorAll('.cat-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        state.catFilter = b.dataset.cat;
-        render();
-      });
-    });
-
-    document.getElementById('btn-clear-filter').addEventListener('click', () => {
-      state.stFilter = null;
-      state.catFilter = 'Todos';
-      render();
-    });
-
-    document.getElementById('btn-copy-resumo').addEventListener('click', () => {
-      navigator.clipboard.writeText(document.getElementById('resumo-text').textContent);
-      toast('Resumo copiado!');
-    });
-
-    document.getElementById('btn-gen-vet').addEventListener('click', () => {
-      const pet = petAtual();
-      if (!pet) return;
-      const obs = document.getElementById('vet-input').value.trim();
-      const hist = (pet.cuidados || []).length
-        ? pet.cuidados.map(c => `- ${c.tipo} (${c.descricao}): feito em ${fmtBR(c.data)}${c.proxima ? `, próxima ${fmtBR(c.proxima)}` : ''}`).join('\n')
-        : '- Nenhum cuidado registrado.';
-
-      document.getElementById('vet-text').textContent =
-`RELATÓRIO PRÉ-CONSULTA — ${pet.nome.toUpperCase()}
-Raça: ${pet.raca || '—'} | Idade: ${idadeTexto(pet.dataNascimento)} | Peso: ${pet.pesoAtual || '—'}
-Veterinário: ${formatarVet(pet)}
-Alimentação: ${pet.alimentacao || '—'}
-Alergias: ${pet.alergias || 'Nenhuma'}
-Medicamentos: ${pet.medicamentos || 'Nenhum'}
-
-Observações:
-${obs || 'Nenhuma.'}
-
-Histórico:
-${hist}`;
-      document.getElementById('vet-box-wrap').style.display = 'block';
-    });
-
-    document.getElementById('btn-copy-vet').addEventListener('click', () => {
-      navigator.clipboard.writeText(document.getElementById('vet-text').textContent);
-      toast('Relatório copiado!');
-    });
-
-    document.getElementById('btn-wa-vet').addEventListener('click', () => {
-      const pet = petAtual();
-      const txt = document.getElementById('vet-text').textContent;
-      const digits = (pet?.telefoneVeterinario || '').replace(/\D/g, '');
-      const num = digits.length >= 10 && !digits.startsWith('55') ? `55${digits}` : digits;
-      window.open(num ? `https://wa.me/${num}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
-    });
-
-    cData.value = hojeISO();
-    calcProxNovo();
-    carregar();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>

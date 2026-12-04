@@ -16,6 +16,7 @@ public class Pet {
     private String dataNascimento;
     private String pesoAtual;
     private String tipoPelagem;
+    private String nomeVeterinario;
     private String telefoneVeterinario;
     private String alimentacao;
     private String alergias;
@@ -29,6 +30,10 @@ public class Pet {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "pet_id")
     private List<Cuidado> cuidados = new ArrayList<>();
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "pet_id")
+    private List<Peso> pesos = new ArrayList<>();
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -47,6 +52,9 @@ public class Pet {
 
     public String getTipoPelagem() { return tipoPelagem; }
     public void setTipoPelagem(String tipoPelagem) { this.tipoPelagem = tipoPelagem; }
+
+    public String getNomeVeterinario() { return nomeVeterinario; }
+    public void setNomeVeterinario(String nomeVeterinario) { this.nomeVeterinario = nomeVeterinario; }
 
     public String getTelefoneVeterinario() { return telefoneVeterinario; }
     public void setTelefoneVeterinario(String telefoneVeterinario) { this.telefoneVeterinario = telefoneVeterinario; }
@@ -68,4 +76,7 @@ public class Pet {
 
     public List<Cuidado> getCuidados() { return cuidados; }
     public void setCuidados(List<Cuidado> cuidados) { this.cuidados = cuidados; }
+
+    public List<Peso> getPesos() { return pesos; }
+    public void setPesos(List<Peso> pesos) { this.pesos = pesos; }
 }

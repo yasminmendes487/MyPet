@@ -71,7 +71,13 @@ function updateUserBadge() {
 function checkAuth() {
   const overlay = document.getElementById("login-screen");
   if (!overlay) return;
-  const ok = sessionStorage.getItem("mypet_auth") === "1";
+  // Sessão só é válida se tiver token JWT (sessões antigas sem token são descartadas)
+  const temToken = !!sessionStorage.getItem("mypet_token");
+  if (sessionStorage.getItem("mypet_auth") === "1" && !temToken) {
+    sessionStorage.removeItem("mypet_auth");
+    sessionStorage.removeItem("mypet_user_email");
+  }
+  const ok = sessionStorage.getItem("mypet_auth") === "1" && temToken;
   overlay.style.display = ok ? "none" : "flex";
   if (ok) updateUserBadge();
 }
@@ -254,25 +260,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     }
   } catch (_) {}
 
-  const found = accounts.find((acc) => acc.email === email);
-  if (!found) {
-    showLoginAlert(
-      'Conta não encontrada. Clique na aba "Criar conta" para se cadastrar.',
-    );
-    return;
-  }
-  if (found.provider === "google" && !found.pass) {
-    showLoginAlert(
-      'Esta conta foi criada com Google. Clique em "Continuar com Google".',
-    );
-    return;
-  }
-  if (found.pass !== pass) {
-    showLoginAlert("Senha incorreta. Tente novamente.");
-    return;
-  }
-
-  entrarNoSistema(email, "Login realizado com sucesso!");
+  showLoginAlert("Servidor indisponível. Verifique sua conexão e tente novamente.");
 });
 
 document.getElementById("btn-logout").addEventListener("click", () => {
@@ -435,6 +423,14 @@ function getApiHeaders(includeJson = false) {
 async function loadPetsFromAPI() {
   const tokenNaChamada = sessionStorage.getItem("mypet_token") || "";
   if (!tokenNaChamada) {
+    if (sessionStorage.getItem("mypet_auth") === "1") {
+      // Sessão sem token: força novo login
+      sessionStorage.removeItem("mypet_auth");
+      sessionStorage.removeItem("mypet_user_email");
+      checkAuth();
+      showLoginAlert("Faça login novamente para continuar.");
+      return;
+    }
     state.pets = [];
     renderAll();
     return;

@@ -950,3 +950,211 @@ dialog.modal::backdrop {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ===== POLISH RESPONSIVO ===== */
+
+/* Tablets e telas médias */
+@media (max-width: 768px) {
+  .container {
+    padding: 18px 14px 0;
+  }
+
+  .hero-card {
+    padding: 18px;
+    gap: 14px;
+  }
+
+  .hero-avatar {
+    width: 68px;
+    height: 68px;
+    min-width: 68px;
+    min-height: 68px;
+  }
+
+  .hero-name {
+    font-size: 1.45rem;
+  }
+
+  .status-pill {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .cuidado-row {
+    padding: 14px 16px;
+  }
+}
+
+/* Celulares (iPhone/Android padrão ~390px) */
+@media (max-width: 480px) {
+  body {
+    padding-bottom: 56px;
+  }
+
+  .container {
+    padding: 14px 12px 0;
+  }
+
+  .topbar {
+    margin-bottom: 14px;
+  }
+
+  .brand-logo {
+    font-size: 1.25rem;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .user-badge {
+    display: none;
+  }
+
+  .hero-card {
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .hero-left {
+    gap: 12px;
+  }
+
+  .hero-avatar {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+  }
+
+  .hero-name {
+    font-size: 1.3rem;
+  }
+
+  .hero-sub {
+    font-size: 0.82rem;
+  }
+
+  .status-summary {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .status-pill {
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .tabs-nav {
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    min-width: 90px;
+    padding: 9px 10px;
+    font-size: 0.82rem;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .card-title {
+    font-size: 1.05rem;
+  }
+
+  .login-main-title {
+    font-size: 1.6rem;
+  }
+
+  .login-card {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+
+  .cuidado-row {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .cuidado-title {
+    font-size: 0.92rem;
+  }
+
+  .cuidado-sub {
+    font-size: 0.78rem;
+  }
+
+  .badge-status,
+  .btn-done-today {
+    padding: 5px 10px;
+    font-size: 0.74rem;
+  }
+
+  .preview-box {
+    font-size: 0.82rem;
+    padding: 12px;
+    word-break: break-word;
+  }
+
+  .peso-chart-wrap svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .modal-body {
+    padding: 18px 16px;
+  }
+
+  .modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .danger-box {
+    padding: 14px 16px;
+  }
+
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    text-align: center;
+  }
+}
+
+/* Telas muito pequenas (<360px) */
+@media (max-width: 360px) {
+  .hero-avatar {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .hero-name {
+    font-size: 1.15rem;
+  }
+
+  .status-pill {
+    font-size: 0.7rem;
+    padding: 4px 8px;
+  }
+
+  .tab-btn {
+    min-width: 80px;
+    font-size: 0.78rem;
+  }
+}

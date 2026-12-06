@@ -433,12 +433,30 @@ function getApiHeaders(includeJson = false) {
 }
 
 async function loadPetsFromAPI() {
+  const tokenNaChamada = sessionStorage.getItem("mypet_token") || "";
+  if (!tokenNaChamada) {
+    state.pets = [];
+    renderAll();
+    return;
+  }
   try {
     const res = await fetch(API_URL, { headers: getApiHeaders(false) });
+    // Ignora resposta se o usuário fez logout/login durante a requisição
+    if (sessionStorage.getItem("mypet_token") !== tokenNaChamada) return;
+    if (res.status === 401) {
+      sessionStorage.removeItem("mypet_auth");
+      sessionStorage.removeItem("mypet_user_email");
+      sessionStorage.removeItem("mypet_token");
+      state.pets = [];
+      checkAuth();
+      showLoginAlert("Sessão expirada. Faça login novamente.");
+      return;
+    }
     if (!res.ok) throw new Error("Falha na API");
     const data = await res.json();
     state.pets = Array.isArray(data) ? data : [];
   } catch (err) {
+    if (sessionStorage.getItem("mypet_token") !== tokenNaChamada) return;
     console.error("Erro ao carregar pets do banco:", err);
     state.pets = [];
   }
@@ -1276,4 +1294,4 @@ document.getElementById("peso-data").value = getLocalTodayISO();
 dataInput.value = getLocalTodayISO();
 syncProximaOnNewCuidado();
 applyFichaEditState();
-loadPetsFromAPI();
+if (sessionStorage.getItem("mypet_auth") === "1") loadPetsFromAPI();

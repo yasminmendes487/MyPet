@@ -1,0 +1,75 @@
+package br.com.mypet.config;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.env.EnvironmentPostProcessor;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.MapPropertySource;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Normaliza a URL do banco para o formato JDBC.
+ *
+ * O Render fornece a connection string no formato:
+ *   postgresql://usuario:senha@host:5432/banco?sslmode=require
+ * O driver JDBC do PostgreSQL exige:
+ *   jdbc:postgresql://host:5432/banco?sslmode=require
+ *
+ * Este processador converte automaticamente quando DB_URL (ou
+ * spring.datasource.url) vier no formato postgresql://, extraindo
+ * também usuário e senha embutidos na URL, se existirem.
+ */
+public class DatasourceUrlEnvironmentPostProcessor implements EnvironmentPostProcessor {
+
+    @Override
+    public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        String url = environment.getProperty("spring.datasource.url");
+        if (url == null || !url.startsWith("postgresql://")) {
+            return;
+        }
+
+        String rest = url.substring("postgresql://".length());
+
+        String query = "";
+        int q = rest.indexOf('?');
+        if (q >= 0) {
+            query = rest.substring(q + 1);
+            rest = rest.substring(0, q);
+        }
+
+        String user = null;
+        String pass = null;
+        int at = rest.lastIndexOf('@');
+        if (at >= 0) {
+            String creds = rest.substring(0, at);
+            rest = rest.substring(at + 1);
+            int colon = creds.indexOf(':');
+            if (colon >= 0) {
+                user = creds.substring(0, colon);
+                pass = creds.substring(colon + 1);
+            } else {
+                user = creds;
+            }
+        }
+
+        int slash = rest.indexOf('/');
+        String hostPort = slash >= 0 ? rest.substring(0, slash) : rest;
+        String db = slash >= 0 ? rest.substring(slash + 1) : "";
+
+        String jdbcUrl = "jdbc:postgresql://" + hostPort + "/" + db
+                + (query.isEmpty() ? "" : "?" + query);
+
+        Map<String, Object> overrides = new HashMap<>();
+        overrides.put("spring.datasource.url", jdbcUrl);
+        if (user != null && !user.isBlank()) {
+            overrides.put("spring.datasource.username", user);
+        }
+        if (pass != null && !pass.isBlank()) {
+            overrides.put("spring.datasource.password", pass);
+        }
+
+        environment.getPropertySources().addFirst(
+                new MapPropertySource("datasourceUrlJdbcOverride", overrides));
+    }
+}

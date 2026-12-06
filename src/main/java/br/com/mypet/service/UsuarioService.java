@@ -2,21 +2,22 @@ package br.com.mypet.service;
 
 import br.com.mypet.model.Usuario;
 import br.com.mypet.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
 
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public Usuario registrarAcessoGoogle(String email, String nome) {
@@ -29,13 +30,13 @@ public class UsuarioService {
             .orElseGet(() -> {
                 Usuario novo = new Usuario();
                 novo.setEmail(normalizado);
-                novo.setSenha("GOOGLE_" + UUID.randomUUID());
+                novo.setSenha(passwordEncoder.encode("GOOGLE_" + UUID.randomUUID()));
                 novo.setPets(new ArrayList<>());
                 return novo;
             });
 
         if (usuario.getSenha() == null || usuario.getSenha().isBlank()) {
-            usuario.setSenha("GOOGLE_" + UUID.randomUUID());
+            usuario.setSenha(passwordEncoder.encode("GOOGLE_" + UUID.randomUUID()));
         }
         if (nome != null && !nome.isBlank()) {
             usuario.setNome(nome.trim());
@@ -44,15 +45,5 @@ public class UsuarioService {
         usuario.setUltimoAcesso(LocalDateTime.now());
 
         return usuarioRepository.save(usuario);
-    }
-
-    public List<Usuario> listarAcessosGoogle() {
-        return usuarioRepository.findAll().stream()
-            .filter(u -> "google".equalsIgnoreCase(u.getProvedor()))
-            .sorted(Comparator.comparing(
-                Usuario::getUltimoAcesso,
-                Comparator.nullsLast(Comparator.reverseOrder())
-            ))
-            .toList();
     }
 }

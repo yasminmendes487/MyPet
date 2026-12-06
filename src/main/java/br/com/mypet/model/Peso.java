@@ -1,6 +1,8 @@
 package br.com.mypet.model;
 
+import br.com.mypet.model.converter.LocalDateIsoConverter;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 public class Peso {
@@ -9,14 +11,15 @@ public class Peso {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String data;
+    @Convert(converter = LocalDateIsoConverter.class)
+    private LocalDate data;
     private Double valor;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public String getData() { return data; }
-    public void setData(String data) { this.data = data; }
+    public LocalDate getData() { return data; }
+    public void setData(LocalDate data) { this.data = data; }
 
     public Double getValor() { return valor; }
     public void setValor(Double valor) { this.valor = valor; }

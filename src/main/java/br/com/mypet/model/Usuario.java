@@ -25,7 +25,7 @@ public class Usuario {
 
     private LocalDateTime ultimoAcesso;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
     private List<Pet> pets = new ArrayList<>();
 
@@ -42,7 +42,7 @@ public class Usuario {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email == null ? null : email.trim().toLowerCase();
     }
 
     public String getSenha() {

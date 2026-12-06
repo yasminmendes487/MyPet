@@ -4,10 +4,10 @@ import br.com.mypet.model.Pet;
 import br.com.mypet.model.Usuario;
 import br.com.mypet.repository.PetRepository;
 import br.com.mypet.repository.UsuarioRepository;
+import br.com.mypet.service.JwtService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -16,39 +16,42 @@ public class PetController {
 
     private final PetRepository petRepository;
     private final UsuarioRepository usuarioRepository;
+    private final JwtService jwtService;
 
-    public PetController(PetRepository petRepository, UsuarioRepository usuarioRepository) {
+    public PetController(PetRepository petRepository, UsuarioRepository usuarioRepository, JwtService jwtService) {
         this.petRepository = petRepository;
         this.usuarioRepository = usuarioRepository;
+        this.jwtService = jwtService;
     }
 
     @GetMapping
-    public List<Pet> listarTodos(
-            @RequestHeader(value = "X-User-Email", required = false) String userEmail) {
-        if (userEmail == null || userEmail.isBlank()) {
-            return petRepository.findAll();
+    public ResponseEntity<?> listarTodos(
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        Optional<Usuario> usuario = usuarioDoToken(authHeader);
+        if (usuario.isEmpty()) {
+            return ResponseEntity.status(401).build();
         }
-        return usuarioRepository.findByEmailIgnoreCase(userEmail.trim())
-                .map(usuario -> usuario.getPets())
-                .orElseGet(List::of);
+        return ResponseEntity.ok(usuario.get().getPets());
     }
 
     @PostMapping
-    public Pet salvarOuAtualizar(
-            @RequestHeader(value = "X-User-Email", required = false) String userEmail,
+    public ResponseEntity<?> salvarOuAtualizar(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestBody Pet pet) {
-        if (userEmail == null || userEmail.isBlank()) {
-            return petRepository.save(pet);
+        Optional<Usuario> optUsuario = usuarioDoToken(authHeader);
+        if (optUsuario.isEmpty()) {
+            return ResponseEntity.status(401).build();
         }
+        Usuario usuario = optUsuario.get();
 
-        String emailNormalizado = userEmail.trim().toLowerCase();
-        Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailNormalizado)
-                .orElseGet(() -> {
-                    Usuario novo = new Usuario();
-                    novo.setEmail(emailNormalizado);
-                    novo.setSenha("oauth");
-                    return usuarioRepository.save(novo);
-                });
+        // Impede que um pet de outro usuário seja sobrescrito/vinculado a esta conta
+        if (pet.getId() != null) {
+            boolean pertence = usuario.getPets().stream()
+                    .anyMatch(p -> p.getId() != null && p.getId().equals(pet.getId()));
+            if (!pertence) {
+                return ResponseEntity.status(403).build();
+            }
+        }
 
         Pet salvo = petRepository.save(pet);
         boolean jaVinculado = usuario.getPets().stream()
@@ -57,29 +60,40 @@ public class PetController {
             usuario.getPets().add(salvo);
             usuarioRepository.save(usuario);
         }
-        return salvo;
+        return ResponseEntity.ok(salvo);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(
-            @RequestHeader(value = "X-User-Email", required = false) String userEmail,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @PathVariable Long id) {
-        if (!petRepository.existsById(id)) {
+        Optional<Usuario> optUsuario = usuarioDoToken(authHeader);
+        if (optUsuario.isEmpty()) {
+            return ResponseEntity.status(401).build();
+        }
+
+        Usuario usuario = optUsuario.get();
+        boolean pertence = usuario.getPets().stream()
+                .anyMatch(p -> p.getId() != null && p.getId().equals(id));
+        if (!pertence) {
             return ResponseEntity.notFound().build();
         }
 
-        if (userEmail != null && !userEmail.isBlank()) {
-            Optional<Usuario> optUsuario = usuarioRepository.findByEmailIgnoreCase(userEmail.trim());
-            if (optUsuario.isPresent()) {
-                Usuario usuario = optUsuario.get();
-                usuario.getPets().removeIf(p -> p.getId() != null && p.getId().equals(id));
-                usuarioRepository.save(usuario);
-            }
-        }
-
-        if (petRepository.existsById(id)) {
-            petRepository.deleteById(id);
-        }
+        usuario.getPets().removeIf(p -> p.getId() != null && p.getId().equals(id));
+        usuarioRepository.save(usuario);
+        petRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private Optional<Usuario> usuarioDoToken(String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return Optional.empty();
+        }
+        String token = authHeader.substring(7).trim();
+        if (!jwtService.tokenValido(token)) {
+            return Optional.empty();
+        }
+        String email = jwtService.extrairEmail(token);
+        return usuarioRepository.findByEmailIgnoreCase(email);
     }
 }

@@ -1,6 +1,8 @@
 package br.com.mypet.model;
 
+import br.com.mypet.model.converter.LocalDateIsoConverter;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +15,9 @@ public class Pet {
 
     private String nome;
     private String raca;
-    private String dataNascimento;
+
+    @Convert(converter = LocalDateIsoConverter.class)
+    private LocalDate dataNascimento;
     private String pesoAtual;
     private String tipoPelagem;
     private String nomeVeterinario;
@@ -23,15 +27,14 @@ public class Pet {
     private String medicamentos;
     private String comportamento;
 
-    @Lob
-    @Column(columnDefinition = "CLOB")
+    @Column(columnDefinition = "TEXT")
     private String fotoUrl;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "pet_id")
     private List<Cuidado> cuidados = new ArrayList<>();
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "pet_id")
     private List<Peso> pesos = new ArrayList<>();
 
@@ -44,8 +47,8 @@ public class Pet {
     public String getRaca() { return raca; }
     public void setRaca(String raca) { this.raca = raca; }
 
-    public String getDataNascimento() { return dataNascimento; }
-    public void setDataNascimento(String dataNascimento) { this.dataNascimento = dataNascimento; }
+    public LocalDate getDataNascimento() { return dataNascimento; }
+    public void setDataNascimento(LocalDate dataNascimento) { this.dataNascimento = dataNascimento; }
 
     public String getPesoAtual() { return pesoAtual; }
     public void setPesoAtual(String pesoAtual) { this.pesoAtual = pesoAtual; }

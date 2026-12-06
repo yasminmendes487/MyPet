@@ -6,6 +6,7 @@ import br.com.mypet.model.Pet;
 import br.com.mypet.model.Usuario;
 import br.com.mypet.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -16,9 +17,11 @@ import java.util.List;
 public class DemoUserSeeder implements CommandLineRunner {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DemoUserSeeder(UsuarioRepository usuarioRepository) {
+    public DemoUserSeeder(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -35,7 +38,7 @@ public class DemoUserSeeder implements CommandLineRunner {
         Pet amora = new Pet();
         amora.setNome("Amora");
         amora.setRaca("Shih-Tzu");
-        amora.setDataNascimento(nascimento.toString());
+        amora.setDataNascimento(nascimento);
         amora.setPesoAtual("5,8 kg");
         amora.setTipoPelagem("Pelo longo e denso");
         amora.setNomeVeterinario("Dra. Camila Rocha — Clínica VetCare");
@@ -90,7 +93,7 @@ public class DemoUserSeeder implements CommandLineRunner {
 
         Usuario demoUser = new Usuario();
         demoUser.setEmail(emailDemo);
-        demoUser.setSenha("123456");
+        demoUser.setSenha(passwordEncoder.encode("123456"));
         demoUser.setPets(new ArrayList<>(List.of(amora)));
 
         usuarioRepository.save(demoUser);
@@ -100,14 +103,14 @@ public class DemoUserSeeder implements CommandLineRunner {
         Cuidado c = new Cuidado();
         c.setTipo(tipo);
         c.setDescricao(descricao);
-        c.setData(data.toString());
-        c.setProxima(proxima == null ? "" : proxima.toString());
+        c.setData(data);
+        c.setProxima(proxima);
         return c;
     }
 
     private Peso criarPeso(LocalDate data, Double valor) {
         Peso p = new Peso();
-        p.setData(data.toString());
+        p.setData(data);
         p.setValor(valor);
         return p;
     }

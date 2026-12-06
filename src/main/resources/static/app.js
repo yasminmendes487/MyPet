@@ -1,5 +1,6 @@
 const API_URL = "/api/pets";
 const AUTH_LOGIN_URL = "/api/auth/login";
+const AUTH_REGISTER_URL = "/api/auth/register";
 const AUTH_GOOGLE_URL = "/api/auth/google";
 const GOOGLE_CLIENT_ID =
   "323613808979-6s0jclf1p5ps9efr56lon475h0of6b9l.apps.googleusercontent.com";
@@ -75,8 +76,9 @@ function checkAuth() {
   if (ok) updateUserBadge();
 }
 
-function entrarNoSistema(email, mensagemBoasVindas) {
+function entrarNoSistema(email, mensagemBoasVindas, token) {
   sessionStorage.setItem("mypet_auth", "1");
+  if (token) sessionStorage.setItem("mypet_token", token);
   if (email) {
     sessionStorage.setItem("mypet_user_email", email);
     localStorage.setItem("mypet_last_email", email);
@@ -89,16 +91,23 @@ function entrarNoSistema(email, mensagemBoasVindas) {
   if (mensagemBoasVindas) showToast(mensagemBoasVindas);
 }
 
-async function registrarAcessoGoogle(email, nome) {
-  if (!email) return;
+async function registrarAcessoGoogle(email, nome, accessToken) {
+  if (!email || !accessToken) return null;
   try {
-    await fetch(AUTH_GOOGLE_URL, {
+    const res = await fetch(AUTH_GOOGLE_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, nome: nome || "" }),
+      body: JSON.stringify({
+        email,
+        nome: nome || "",
+        accessToken: accessToken,
+      }),
     });
+    if (!res.ok) return null;
+    return await res.json();
   } catch (err) {
     console.warn("Não foi possível registrar acesso Google no backend:", err);
+    return null;
   }
 }
 
@@ -136,10 +145,19 @@ document.getElementById("btn-google-login").addEventListener("click", () => {
           });
           localStorage.setItem("mypet_accounts", JSON.stringify(accounts));
         }
-        await registrarAcessoGoogle(profile.email, profile.name);
+        const auth = await registrarAcessoGoogle(
+          profile.email,
+          profile.name,
+          tokenResponse.access_token,
+        );
+        if (!auth?.token) {
+          showLoginAlert("Não foi possível autenticar com o Google. Tente novamente.");
+          return;
+        }
         entrarNoSistema(
           profile.email,
           `Bem-vinda, ${profile.given_name || profile.email}!`,
+          auth.token,
         );
       },
     });
@@ -147,20 +165,9 @@ document.getElementById("btn-google-login").addEventListener("click", () => {
     return;
   }
 
-  const emailInput = document
-    .getElementById("login-email")
-    .value.trim()
-    .toLowerCase();
-  if (!emailInput || !emailInput.endsWith("@gmail.com")) {
-    showLoginAlert(
-      "Digite seu @gmail.com no campo E-mail acima para entrar ou configure o Client ID do Google.",
-    );
-    document.getElementById("login-email").focus();
-    return;
-  }
-  registrarAcessoGoogle(emailInput, "").finally(() => {
-    entrarNoSistema(emailInput, `Conectado com ${emailInput}!`);
-  });
+  showLoginAlert(
+    "O login com Google não está disponível no momento. Use e-mail e senha ou tente novamente.",
+  );
 });
 
 document.getElementById("btn-forgot-pass").addEventListener("click", () => {
@@ -203,10 +210,27 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
       showLoginAlert('Este e-mail já está cadastrado. Clique em "Entrar".');
       return;
     }
-    accounts.push({ email, pass, provider: "email" });
-    localStorage.setItem("mypet_accounts", JSON.stringify(accounts));
-    entrarNoSistema(email, "Conta criada com sucesso!");
-    return;
+    try {
+      const res = await fetch(AUTH_REGISTER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, senha: pass }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showLoginAlert(
+          data.message || "Não foi possível criar a conta. Tente novamente.",
+        );
+        return;
+      }
+      accounts.push({ email, pass: null, provider: "email" });
+      localStorage.setItem("mypet_accounts", JSON.stringify(accounts));
+      entrarNoSistema(email, "Conta criada com sucesso!", data.token);
+      return;
+    } catch (_) {
+      showLoginAlert("Servidor indisponível. Tente novamente.");
+      return;
+    }
   }
 
   try {
@@ -220,6 +244,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
       entrarNoSistema(
         data.email || email,
         data.message || "Login realizado com sucesso!",
+        data.token,
       );
       return;
     }
@@ -253,6 +278,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
 document.getElementById("btn-logout").addEventListener("click", () => {
   sessionStorage.removeItem("mypet_auth");
   sessionStorage.removeItem("mypet_user_email");
+  sessionStorage.removeItem("mypet_token");
   isFichaEditing = false;
   document.body.classList.remove("no-pet");
   setAuthMode("login");
@@ -399,14 +425,10 @@ let state = {
 };
 
 function getApiHeaders(includeJson = false) {
-  const email = (
-    sessionStorage.getItem("mypet_user_email") ||
-    localStorage.getItem("mypet_last_email") ||
-    ""
-  ).trim();
+  const token = sessionStorage.getItem("mypet_token") || "";
   const headers = {};
   if (includeJson) headers["Content-Type"] = "application/json";
-  if (email) headers["X-User-Email"] = email;
+  if (token) headers["Authorization"] = `Bearer ${token}`;
   return headers;
 }
 

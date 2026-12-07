@@ -36,7 +36,7 @@ A Inteligência Artificial foi utilizada como parceira de desenvolvimento ao lon
 ## 🛠️ Tecnologias Utilizadas
 
 - **Back-end:** Java 25, Spring Boot 4.x, Spring Web, Spring Data JPA, Hibernate, Spring Security Crypto (BCrypt), JJWT
-- **Banco de Dados:** PostgreSQL 17
+- **Banco de Dados:** PostgreSQL 17 (local) e H2 (Render/nuvem), alternados por Spring Profiles
 - **Front-end:** HTML5, CSS3, JavaScript (Vanilla ES6+ / Fetch API / Google Identity Services)
 
 ---
@@ -71,7 +71,9 @@ MyPet/
     │       ├── JwtService.java            # Geração e validação de tokens JWT
     │       └── UsuarioService.java        # Registro de acesso via Google
     └── resources/
-        ├── application.properties         # Datasource PostgreSQL, JPA e Client ID Google
+        ├── application.properties         # Config comum + profile padrão (local)
+        ├── application-local.properties   # Profile local: PostgreSQL
+        ├── application-render.properties  # Profile render: H2 em arquivo
         └── static/
             ├── index.html                 # Interface (login, 4 abas + modal)
             ├── css/style.css              # Estilização responsiva
@@ -89,32 +91,30 @@ Para rodar o projeto localmente, você precisa ter instalado:
 - **PostgreSQL 17** rodando localmente (ex.: container Docker) com um banco chamado `mypet`
 - **IDE de preferência** (VS Code com *Extension Pack for Java* ou IntelliJ IDEA)
 
-### Configuração do Banco (`src/main/resources/application.properties`)
+### Configuração do Banco (Spring Profiles)
 
-O projeto conecta no PostgreSQL local por padrão:
+O projeto usa **dois bancos** conforme o ambiente, alternados por *profile*:
+
+| Profile | Arquivo | Banco | Quando usar |
+| :--- | :--- | :--- | :--- |
+| `local` (padrão) | `application-local.properties` | PostgreSQL `localhost:5432/mypet` | Desenvolvimento no PC |
+| `render` | `application-render.properties` | H2 em arquivo `./data/mypet` | Deploy no Render (zero config) |
+
+A configuração comum (porta, JWT, Google Client ID) fica em `application.properties`, que ativa `local` por padrão.
+
+**Local (padrão — não precisa fazer nada):** basta ter o PostgreSQL rodando:
 
 ```properties
-spring.application.name=mypet
-
-# Conexão com o banco PostgreSQL
+# application-local.properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/mypet
-spring.datasource.username=postgres
+spring.datasource.username=${DB_USERNAME:postgres}
 spring.datasource.password=${DB_PASSWORD:postgres}
 spring.datasource.driver-class-name=org.postgresql.Driver
-
-# Criação e atualização automática das tabelas pelo Hibernate
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=false
-
-# Client ID do Google usado para validar o access_token no backend
-mypet.google.client-id=<seu-client-id>.apps.googleusercontent.com
-
-# Segredo JWT (defina JWT_SECRET em produção) e expiração do token em ms (24h)
-mypet.jwt.secret=${JWT_SECRET:dev-secret-mypet-troque-em-producao-0123456789abcdef}
-mypet.jwt.expiration-ms=86400000
 ```
 
-> Em produção, defina `DB_PASSWORD` e `JWT_SECRET` por variáveis de ambiente e revise `ddl-auto` (considere Flyway/Liquibase).
+**Render:** basta definir a variável de ambiente `SPRING_PROFILES_ACTIVE=render` no Web Service — o H2 sobe sem nenhum banco externo.
+
+> Em produção com PostgreSQL real, crie um novo profile (ex.: `prod`) apontando para a connection string do banco e defina `SPRING_PROFILES_ACTIVE=prod` + `JWT_SECRET` no painel do Render.
 
 ---
 
@@ -149,10 +149,18 @@ Aguarde aparecer no terminal a mensagem: `Started MypetApplication`.
 
 Abra o navegador e acesse: `http://localhost:8080`
 
-Na primeira execução, dois *seeders* preparam dados de exemplo:
+Na primeira execução, dois *seeders* preparam dados de exemplo.
 
-- **Conta demo:** `demo@mypet.com` / `123456`, com o pet **Amora** (Shih-Tzu) e histórico completo de vacinas, pesos e cuidados.
-- **Conta Google da desenvolvedora:** `yasminmendes487@gmail.com`, com o pet **Toffee** (Shih-Tzu, nascido em 16/04/2025).
+### 🔓 Conta demo (acesso público)
+
+Para visualizar o sistema sem criar conta, use:
+
+- **E-mail:** `demo@mypet.com`
+- **Senha:** `123456`
+
+Essa conta já vem com o pet **Amora** (Shih-Tzu) e histórico completo de vacinas, pesos e cuidados.
+
+Também existe a conta Google da desenvolvedora (`yasminmendes487@gmail.com`) com o pet **Toffee** — o acesso é feito pelo botão **"Continuar com Google"**.
 
 Depois de entrar, você pode:
 
@@ -166,6 +174,32 @@ Depois de entrar, você pode:
 Na tela de login, use a aba **"Criar conta"** para cadastrar e-mail e senha (mínimo 6 caracteres). A senha é armazenada com hash **BCrypt**. Contas criadas com Google entram automaticamente pelo botão **"Continuar com Google"** — o backend valida o token diretamente no Google.
 
 Todos os logins (e-mail/senha, cadastro e Google) retornam um **token JWT** válido por 24h, que o front-end envia automaticamente no header `Authorization: Bearer <token>` em todas as chamadas da API.
+
+---
+
+## ☁️ Deploy no Render
+
+O projeto inclui um `Dockerfile` (Java 25) e funciona no plano gratuito do Render.
+
+### Passo a passo
+
+1. **New + → Web Service** → conectar o repositório `MyPet`
+2. **Runtime: Docker** (o Render detecta o `Dockerfile` automaticamente)
+3. Em **Environment → Environment Variables**, adicione:
+
+   | Key | Value |
+   | :--- | :--- |
+   | `SPRING_PROFILES_ACTIVE` | `render` |
+   | `JWT_SECRET` | um texto aleatório longo (ex.: `openssl rand -hex 32`) |
+
+4. **Create Web Service** e aguardar o primeiro build (~5-10 min)
+
+### Observações importantes
+
+- **`PORT` não precisa ser configurado** — o Render injeta automaticamente e o `application.properties` já usa `${PORT:8080}`.
+- **Profile `render` usa H2 em arquivo** (`./data/mypet`): o app sobe sem banco externo, mas os dados são **efêmeros** — zeram a cada redeploy ou quando o serviço free hiberna por inatividade (~15 min).
+- **Free tier:** o Web Service hiberna após inatividade; a primeira requisição pode levar ~50s para acordar.
+- Para dados persistentes em produção, provisione um PostgreSQL no Render e crie um profile `prod` com a connection string (veja a seção de Profiles acima).
 
 ---
 

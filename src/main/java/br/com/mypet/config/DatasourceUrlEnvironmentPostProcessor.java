@@ -24,11 +24,15 @@ public class DatasourceUrlEnvironmentPostProcessor implements EnvironmentPostPro
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        // Fallback: no Render (RENDER=true) sem DB_URL configurada, usa H2 em arquivo
-        // para a aplicação subir mesmo sem PostgreSQL provisionado.
-        boolean isRender = "true".equalsIgnoreCase(environment.getProperty("RENDER"));
+        // Fallback: em ambiente de nuvem (Render injeta RENDER=true e/ou PORT)
+        // sem DB_URL configurada, usa H2 em arquivo para a app subir sem PostgreSQL.
+        String renderEnv = environment.getProperty("RENDER");
+        String portEnv = environment.getProperty("PORT");
+        boolean isRender = "true".equalsIgnoreCase(renderEnv) || portEnv != null;
         boolean dbUrlConfigurada = environment.getProperty("DB_URL") != null
                 && !environment.getProperty("DB_URL").isBlank();
+        System.out.println("[mypet][datasource] RENDER=" + renderEnv + " PORT=" + portEnv
+                + " DB_URL configurada=" + dbUrlConfigurada);
         if (isRender && !dbUrlConfigurada) {
             Map<String, Object> h2 = new HashMap<>();
             h2.put("spring.datasource.url", "jdbc:h2:file:./data/mypet;DB_CLOSE_DELAY=-1");

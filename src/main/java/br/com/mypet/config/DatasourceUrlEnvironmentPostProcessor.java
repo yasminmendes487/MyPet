@@ -24,27 +24,7 @@ public class DatasourceUrlEnvironmentPostProcessor implements EnvironmentPostPro
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        // Fallback: no Render (RENDER=true) sem DB_URL configurada, usa H2 em arquivo
-        // para a aplicação subir mesmo sem PostgreSQL provisionado.
-        boolean isRender = "true".equalsIgnoreCase(environment.getProperty("RENDER"));
-        boolean dbUrlConfigurada = environment.getProperty("DB_URL") != null
-                && !environment.getProperty("DB_URL").isBlank();
-        if (isRender && !dbUrlConfigurada) {
-            Map<String, Object> h2 = new HashMap<>();
-            h2.put("spring.datasource.url", "jdbc:h2:file:./data/mypet;DB_CLOSE_DELAY=-1");
-            h2.put("spring.datasource.username", "sa");
-            h2.put("spring.datasource.password", "");
-            h2.put("spring.datasource.driver-class-name", "org.h2.Driver");
-            h2.put("spring.jpa.properties.hibernate.dialect", "org.hibernate.dialect.H2Dialect");
-            environment.getPropertySources().addFirst(
-                    new MapPropertySource("renderH2Fallback", h2));
-            System.out.println("[mypet][datasource] Render sem DB_URL -> usando H2 em arquivo");
-            return;
-        }
-
         String url = environment.getProperty("spring.datasource.url");
-        System.out.println("[mypet][datasource] DB_URL env = " + environment.getProperty("DB_URL"));
-        System.out.println("[mypet][datasource] spring.datasource.url resolvida = " + url);
         if (url == null || !url.startsWith("postgresql://")) {
             return;
         }
@@ -79,8 +59,6 @@ public class DatasourceUrlEnvironmentPostProcessor implements EnvironmentPostPro
 
         String jdbcUrl = "jdbc:postgresql://" + hostPort + "/" + db
                 + (query.isEmpty() ? "" : "?" + query);
-        System.out.println("[mypet][datasource] JDBC final = " + jdbcUrl
-                + " | user=" + user);
 
         Map<String, Object> overrides = new HashMap<>();
         overrides.put("spring.datasource.url", jdbcUrl);

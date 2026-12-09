@@ -36,7 +36,7 @@ A Inteligência Artificial foi utilizada como parceira de desenvolvimento ao lon
 ## 🛠️ Tecnologias Utilizadas
 
 - **Back-end:** Java 25, Spring Boot 4.x, Spring Web, Spring Data JPA, Hibernate, Spring Security Crypto (BCrypt), JJWT
-- **Banco de Dados:** PostgreSQL 17 (local) e H2 (Render/nuvem), alternados por Spring Profiles
+- **Banco de Dados:** PostgreSQL 17 (local), PostgreSQL no Supabase (Render) e PostgreSQL via variáveis de ambiente (prod), alternados por Spring Profiles
 - **Front-end:** HTML5, CSS3, JavaScript (Vanilla ES6+ / Fetch API / Google Identity Services)
 
 ---
@@ -50,7 +50,7 @@ MyPet/
     ├── java/br/com/mypet/
     │   ├── MypetApplication.java          # Classe principal Spring Boot
     │   ├── DemoUserSeeder.java            # Conta demo (demo@mypet.com / 123456) com pet Amora
-    │   ├── ToffeeSeeder.java              # Pet Toffee vinculado à conta Google da desenvolvedora
+    │   ├── ToffeeSeeder.java              # Pet Toffee vinculado a uma conta Google
     │   ├── config/
     │   │   └── SecurityConfig.java        # Bean PasswordEncoder (BCrypt)
     │   ├── controller/
@@ -72,12 +72,15 @@ MyPet/
     │       └── UsuarioService.java        # Registro de acesso via Google
     └── resources/
         ├── application.properties         # Config comum + profile padrão (local)
-        ├── application-local.properties   # Profile local: PostgreSQL
-        ├── application-render.properties  # Profile render: H2 em arquivo
+        ├── application-local.properties   # Profile local: PostgreSQL no PC
+        ├── application-render.properties  # Profile render: PostgreSQL no Supabase
+        ├── application-prod.properties    # Profile prod: PostgreSQL via env vars
         └── static/
             ├── index.html                 # Interface (login, 4 abas + modal)
-            ├── css/style.css              # Estilização responsiva
-            └── js/app.js                  # Auth, regras de interface e consumo da API
+            ├── style.css                  # Estilização responsiva
+            ├── app.js                     # Auth, regras de interface e consumo da API
+            └── img/
+                └── Amora.jpg              # Foto do pet demo
 ```
 
 ---
@@ -93,12 +96,13 @@ Para rodar o projeto localmente, você precisa ter instalado:
 
 ### Configuração do Banco (Spring Profiles)
 
-O projeto usa **dois bancos** conforme o ambiente, alternados por *profile*:
+O projeto usa **três profiles** de banco conforme o ambiente:
 
 | Profile | Arquivo | Banco | Quando usar |
 | :--- | :--- | :--- | :--- |
 | `local` (padrão) | `application-local.properties` | PostgreSQL `localhost:5432/mypet` | Desenvolvimento no PC |
-| `render` | `application-render.properties` | H2 em arquivo `./data/mypet` | Deploy no Render (zero config) |
+| `render` | `application-render.properties` | PostgreSQL no Supabase (env vars) | Deploy no Render |
+| `prod` | `application-prod.properties` | PostgreSQL via env vars (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) | Produção com banco externo |
 
 A configuração comum (porta, JWT, Google Client ID) fica em `application.properties`, que ativa `local` por padrão.
 
@@ -112,7 +116,7 @@ spring.datasource.password=${DB_PASSWORD:postgres}
 spring.datasource.driver-class-name=org.postgresql.Driver
 ```
 
-**Render:** basta definir a variável de ambiente `SPRING_PROFILES_ACTIVE=render` no Web Service — o H2 sobe sem nenhum banco externo.
+**Render:** defina `SPRING_PROFILES_ACTIVE=render` no Web Service e configure as variáveis `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` apontando para o PostgreSQL do Supabase (connection string `jdbc:postgresql://...`).
 
 > Em produção com PostgreSQL real, crie um novo profile (ex.: `prod`) apontando para a connection string do banco e defina `SPRING_PROFILES_ACTIVE=prod` + `JWT_SECRET` no painel do Render.
 
@@ -160,8 +164,6 @@ Para visualizar o sistema sem criar conta, use:
 
 Essa conta já vem com o pet **Amora** (Shih-Tzu) e histórico completo de vacinas, pesos e cuidados.
 
-Também existe a conta Google da desenvolvedora (`yasminmendes487@gmail.com`) com o pet **Toffee** — o acesso é feito pelo botão **"Continuar com Google"**.
-
 Depois de entrar, você pode:
 
 1. Clicar em **"+ Novo pet"** para cadastrar seus próprios cães, informando nome, raça, foto e data de nascimento (a idade é calculada automaticamente).
@@ -191,15 +193,18 @@ O projeto inclui um `Dockerfile` (Java 25) e funciona no plano gratuito do Rende
    | :--- | :--- |
    | `SPRING_PROFILES_ACTIVE` | `render` |
    | `JWT_SECRET` | um texto aleatório longo (ex.: `openssl rand -hex 32`) |
+   | `DB_URL` | connection string JDBC do Supabase (ex.: `jdbc:postgresql://db.xxx.supabase.co:5432/postgres`) |
+   | `DB_USERNAME` | usuário do banco Supabase (ex.: `postgres.xxx`) |
+   | `DB_PASSWORD` | senha do banco Supabase |
 
 4. **Create Web Service** e aguardar o primeiro build (~5-10 min)
 
 ### Observações importantes
 
 - **`PORT` não precisa ser configurado** — o Render injeta automaticamente e o `application.properties` já usa `${PORT:8080}`.
-- **Profile `render` usa H2 em arquivo** (`./data/mypet`): o app sobe sem banco externo, mas os dados são **efêmeros** — zeram a cada redeploy ou quando o serviço free hiberna por inatividade (~15 min).
+- **Profile `render` usa PostgreSQL no Supabase:** o app precisa das variáveis `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` configuradas; sem elas o startup falha.
 - **Free tier:** o Web Service hiberna após inatividade; a primeira requisição pode levar ~50s para acordar.
-- Para dados persistentes em produção, provisione um PostgreSQL no Render e crie um profile `prod` com a connection string (veja a seção de Profiles acima).
+- Para dados persistentes em produção, provisione um PostgreSQL no Render/Supabase e crie um profile `prod` com a connection string (veja a seção de Profiles acima).
 
 ---
 
